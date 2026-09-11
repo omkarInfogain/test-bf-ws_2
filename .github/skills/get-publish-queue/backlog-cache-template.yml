@@ -1,0 +1,10 @@
+generatedAt: "{{generatedAt}}"
+workspaceId: "{{workspaceId}}"
+summary:
+  totalEpics: {{summary.totalEpics}}
+  totalStories: {{summary.totalStories}}
+  backfilledFiles: {{summary.backfilledFiles}}
+  failedFiles: {{summary.failedFiles}}
+backfilled: []
+failed: []
+artifacts: []
