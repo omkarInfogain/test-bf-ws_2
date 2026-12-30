@@ -1,0 +1,8 @@
+# BMAD module metadata for this skill alone. With this file and module-help.csv
+# beside it, the BMAD installer lists the skill as its own module. Claude Code
+# and the other agents ignore it.
+code: get-publish-queue
+name: Get Publish Queue
+description: >-
+  Returns the backlog (epics and stories) or the publish queue (PRD, architecture, product brief) for a workspace as one JSON payload of planning-artifact metadata. Headless only.
+module_version: 0.1.0

@@ -1,0 +1,8 @@
+# BMAD module metadata for this skill alone. With this file and module-help.csv
+# beside it, the BMAD installer lists the skill as its own module. Claude Code
+# and the other agents ignore it.
+code: ignis-jira-ticket-classifier
+name: Ignis Jira Ticket Classifier
+description: >-
+  Classifies an inbound Jira ticket webhook payload into one of six support categories. Fully automated.
+module_version: 0.1.0

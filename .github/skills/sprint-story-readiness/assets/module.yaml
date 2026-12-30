@@ -1,0 +1,8 @@
+# BMAD module metadata for this skill alone. With this file and module-help.csv
+# beside it, the BMAD installer lists the skill as its own module. Claude Code
+# and the other agents ignore it.
+code: sprint-story-readiness
+name: Sprint Story Readiness
+description: >-
+  Judges whether one active-sprint story is ready to implement (acceptance criteria, architecture, BMAD readiness) with what-to-fix findings. Headless, JSON only.
+module_version: 0.1.0

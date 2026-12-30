@@ -1,0 +1,25 @@
+{
+  "name": "get-publish-queue",
+  "code": "get-publish-queue",
+  "module": "ignis",
+  "version": "0.3.0",
+  "type": "workflow",
+  "phase": "4-implementation",
+  "phase-name": "Implementation",
+  "agent": "ignis-sm",
+  "standalone": true,
+  "headless": true,
+  "template": false,
+  "description": "Scan epic/story or publish-queue planning artifacts and return their metadata as a JSON completion payload. Headless only.",
+  "entry": "SKILL.md",
+  "config_source": "{project-root}/_bmad/ignis/config.yaml",
+  "validation": "checklist.md",
+  "steps": [
+    "steps/step-01-resolve-planning-path.md",
+    "steps/step-02-discover-files.md",
+    "steps/step-03-read-frontmatter.md",
+    "steps/step-04-legacy-backfill.md",
+    "steps/step-05-build-artifacts.md",
+    "steps/step-06-return-payload.md"
+  ]
+}

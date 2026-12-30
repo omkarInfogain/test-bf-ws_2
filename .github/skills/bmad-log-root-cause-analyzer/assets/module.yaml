@@ -1,0 +1,8 @@
+# BMAD module metadata for this skill alone. With this file and module-help.csv
+# beside it, the BMAD installer lists the skill as its own module. Claude Code
+# and the other agents ignore it.
+code: bmad-log-root-cause-analyzer
+name: Log Root Cause Analyzer
+description: >-
+  Traces a defect description and/or logs back to the responsible code and writes a root-cause report with resolution steps. Investigation only; never edits code.
+module_version: 0.1.0

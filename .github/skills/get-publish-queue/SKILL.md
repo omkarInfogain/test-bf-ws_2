@@ -1,64 +1,74 @@
 ---
 name: get-publish-queue
-description: 'Generate backlog-cache.yml from epic and story artifacts using a cache-first pattern. Headless only.'
-allowed-tools: listDirectory readFile fileSearch createFile editFiles
+description: >-
+  Use when the Compass application requests the backlog (epics and stories) or
+  the publish queue (PRD, architecture, product brief) for a workspace.
+  Scans the planning artifacts and returns their metadata as a single JSON
+  completion payload. Headless only.
+module: ignis
+phase: 4-implementation
+agent: ignis-sm
+allowed-tools: listDirectory readFile fileSearch editFiles
 max-steps: 40
 metadata:
   risk-level: low
   headless-only: true
 ---
 
-# Get Publish Queue
+# get-publish-queue
 
-## Overview
+Scan a workspace's planning artifacts through the MCP filesystem tools and
+return their metadata directly in the completion payload. No cache file is
+produced; the caller persists the result. This is a headless-only skill with no
+interactive dialogue.
 
-Scans a workspace's epic and story planning artifacts via MCP filesystem tools and writes a deterministic backlog cache file to the resolved output folder (see workflow.md Step 1 — never the literal workspace root).
+- **Modes:** `backlog` (epics and user stories, batched) and `publish-queue`
+  (PRD, architecture, product brief; single pass, never batched).
+- **Scale control:** in `backlog` mode the caller may pass `batchOffset` and
+  `batchSize`. Only that slice of epics, and its own stories, is scanned per
+  invocation. The completion carries a `pagination` object so the caller knows
+  whether to invoke again. This keeps the tool-call count bounded on large
+  workspaces.
 
-- Input focus: backlog activity (epics-and-stories)
-- Output artifact: backlog-cache.yml
-- Scope control: path-filtered discovery for epics and user stories only
+## Critical rules (apply throughout)
 
-This is a headless-only skill with no interactive dialogue.
+- **Output is one raw JSON object.** First character `{`, last character `}`.
+  No prose, no markdown, no code fences, nothing before or after. This holds on
+  failure too: return `status: "failed"` with the reason in `failed[]`.
+- **Targeted discovery only.** Use only the path patterns in
+  `steps/step-02-discover-files.md`. Never scan unrelated markdown.
+- **Bounded reads.** Read lines 1-40 of a file. Widen to lines 1-200 only under
+  the fallback rule in step 3. Never read a whole file.
+- **Slice discipline.** In `backlog` mode, read no file that belongs to an epic
+  outside the requested slice.
+- **Write scope.** The only permitted write is the legacy frontmatter backfill
+  in step 4, and the original body bytes must be preserved. Write nothing else.
+- **Silent execution.** Do not narrate steps. Emit only the final JSON.
 
-## Why This Exists
+## Inputs
 
-Compass backlog loading must be fast and predictable on large workspaces. Instead of re-scanning files on every page load, this skill performs the heavy scan once and writes backlog-cache.yml. API routes then read the cache file in a single call.
-
-## Output Contract
-
-This skill is consumed programmatically by the application. The ENTIRE response must be a single raw JSON object.
-
-No prose, no markdown, and no code fences.
-
-- First character of response must be `{`
-- Last character must be `}`
-- No text before or after the JSON object
-- Response is a completion payload, not the full publish queue body
-
-Expected completion shape:
-
-{
-  "status": "success" | "partial" | "failed",
-  "workspaceId": "<workspace-id>",
-  "cacheFile": "backlog-cache.yml",
-  "generatedAt": "<ISO-8601>",
-  "summary": {
-    "totalEpics": 0,
-    "totalStories": 0,
-    "backfilledFiles": 0,
-    "failedFiles": 0,
-    "totalLinesRead": 0,
-    "fallbackReads": 0
-  },
-  "backfilled": [],
-  "failed": []
-}
+- Invocation message containing JSON: `mode` (`backlog` | `publish-queue`,
+  default `backlog`), `batchOffset` (default 0), `batchSize` (default 15), and
+  `workspaceId`.
+- `config_source`: `{project-root}/_bmad/ignis/config.yaml`, falling back to
+  `{project-root}/_bmad/bmm/config.yaml`, for `planning_artifacts`.
+- `references/output-schema.md`: the completion payload contract.
+- `checklist.md`: the pre-return validation gate.
 
 ## Execution
 
-Perform all steps in ./workflow.md silently.
+Run the steps in order, loading each shard just-in-time. Every `Action` is
+mandatory. Stop immediately on any `HALT` until its condition is resolved; in
+this headless skill a HALT means return the `failed` payload.
 
-CRITICAL:
-- Write backlog-cache.yml to the resolved output folder (not the literal workspace root) using the dedicated backlog template approach defined in workflow.md
-- Use targeted epic/story file discovery only
-- Output only the final completion JSON object
+1. `steps/step-01-resolve-planning-path.md`: parse the request, resolve `planning_artifacts`.
+2. `steps/step-02-discover-files.md`: mode-gated, batched file discovery.
+3. `steps/step-03-read-frontmatter.md`: bounded frontmatter reads.
+4. `steps/step-04-legacy-backfill.md`: infer and write missing frontmatter.
+5. `steps/step-05-build-artifacts.md`: build the `artifacts` array.
+6. `steps/step-06-return-payload.md`: run `checklist.md`, return the JSON.
+
+## Output
+
+A single JSON completion object matching `references/output-schema.md`,
+including the full `artifacts` array for the requested slice.

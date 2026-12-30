@@ -1,0 +1,8 @@
+# BMAD module metadata for this skill alone. With this file and module-help.csv
+# beside it, the BMAD installer lists the skill as its own module. Claude Code
+# and the other agents ignore it.
+code: sprint-inclusion-recommender
+name: Sprint Inclusion Recommender
+description: >-
+  Ranks backlog stories for sprint inclusion by priority, dependencies, estimate and epic sequence. Headless, JSON only.
+module_version: 0.1.0
