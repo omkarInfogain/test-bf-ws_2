@@ -1,0 +1,8 @@
+# BMAD module metadata for this skill alone. With this file and module-help.csv
+# beside it, the BMAD installer lists the skill as its own module. Claude Code
+# and the other agents ignore it.
+code: automation-suitability-classifier
+name: Automation Suitability Classifier
+description: >-
+  Classifies a Dev-Ready story as Automation (fit for AI execution) or Interactive (needs a human session). Headless, JSON only.
+module_version: 0.1.0

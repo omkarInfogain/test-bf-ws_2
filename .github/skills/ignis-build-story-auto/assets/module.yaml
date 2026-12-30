@@ -1,0 +1,8 @@
+# BMAD module metadata for this skill alone. With this file and module-help.csv
+# beside it, the BMAD installer lists the skill as its own module. Claude Code
+# and the other agents ignore it.
+code: ignis-build-story-auto
+name: Ignis Build Story (Auto)
+description: >-
+  Implements a story, requirement, bug fix or change request as working code that follows the project's existing architecture and conventions.
+module_version: 0.1.0
